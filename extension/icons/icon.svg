@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Two mirrored krill curled into a heart: heads meet at the dip, tails at the point. -->
+  <defs>
+    <g id="krill">
+      <!-- antennae -->
+      <path d="M59 47 C 50 40, 38 44, 30 54" fill="none" stroke="#f2b84b" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M59 50 C 52 46, 44 50, 40 60" fill="none" stroke="#f2b84b" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- tail fan -->
+      <path d="M62 119 L43 113 L55 97 Z" fill="#f2b84b"/>
+      <!-- segmented body -->
+      <path d="M55 101 C 22 78, 10 34, 40 26 C 52 23, 61 32, 61 44"
+            fill="none" stroke="#f2b84b" stroke-width="17" stroke-dasharray="15 2.5" stroke-dashoffset="-2.5"/>
+      <!-- head cap and eye -->
+      <circle cx="56" cy="40" r="9.5" fill="#f2b84b"/>
+      <circle cx="54" cy="38" r="3.4" fill="#06131f"/>
+    </g>
+  </defs>
+  <rect width="128" height="128" rx="26" fill="#06131f"/>
+  <use href="#krill"/>
+  <use href="#krill" transform="translate(128 0) scale(-1 1)"/>
+</svg>
