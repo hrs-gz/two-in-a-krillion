@@ -33,3 +33,6 @@ To ship one build to friends, set `DEFAULT_API` in `extension/lib.js`.
 - Rate limiting is per IP and approximate (nominally 6 joins a minute; bursts overshoot); there are no other abuse controls.
 - Scans up to 20,000 players per dive.
 - Depends on Krillion's localStorage shape; a site update can break capture.
+
+## Privacy
+See [PRIVACY.md](PRIVACY.md).
