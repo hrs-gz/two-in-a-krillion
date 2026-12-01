@@ -1,6 +1,6 @@
 // Shared by the background worker and the popup.
 
-export const DEFAULT_API = ''; // e.g. https://two-in-a-krillion.<you>.workers.dev
+export const DEFAULT_API = 'https://two-in-a-krillion.hrs-gz.workers.dev'; // e.g. https://two-in-a-krillion.<you>.workers.dev
 export const SELECTIVITY = [5, 6, 7]; // minimum shared answers to count as a match
 export const DEFAULT_MIN_SHARED = 7;
 const SLOT_HEX_LENGTH = 12; // 48 bits per answer: ample to avoid collisions within one prompt
