@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Two in a Krillion",
+  "version": "0.2.0",
+  "description": "Match with people who gave 5, 6, or all 7 of your Krillion answers.",
+  "permissions": ["storage"],
+  "background": { "service_worker": "background.js", "type": "module" },
+  "action": { "default_popup": "popup.html", "default_title": "Two in a Krillion" },
+  "content_scripts": [
+    { "matches": ["https://krillion.io/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}

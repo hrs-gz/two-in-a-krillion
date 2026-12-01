@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Two in a Krillion</title>
+<style>
+  :root { color-scheme: dark; }
+  body { width: 300px; margin: 0; padding: 14px; font: 13px/1.45 system-ui, sans-serif; background: #06131f; color: #d7ecf7; }
+  h1 { margin: 0 0 2px; font-size: 15px; letter-spacing: .08em; }
+  h2 { margin: 14px 0 6px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #6fa8c4; }
+  #status { color: #9cc3d6; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { padding: 6px 8px; margin-bottom: 4px; background: #0d2436; border-radius: 6px; }
+  li small { display: block; color: #8fb9cd; word-break: break-all; }
+  li b { float: right; font-weight: 600; color: #f2b84b; }
+  #answers li { padding: 2px 8px; background: none; margin: 0; color: #9cc3d6; }
+  fieldset { display: flex; gap: 4px; margin: 10px 0 0; padding: 0; border: 0; }
+  fieldset label { flex: 1; margin: 0; }
+  fieldset input { position: absolute; opacity: 0; width: 0; }
+  fieldset span { display: block; padding: 6px 0; text-align: center; border: 1px solid #1d445e; border-radius: 6px; cursor: pointer; }
+  fieldset input:checked + span { background: #f2b84b; border-color: #f2b84b; color: #06131f; font-weight: 600; }
+  fieldset input:focus-visible + span { outline: 2px solid #d7ecf7; }
+  form label { display: block; margin-top: 8px; color: #9cc3d6; }
+  form input { width: 100%; box-sizing: border-box; margin-top: 3px; padding: 6px 8px; border: 1px solid #1d445e; border-radius: 6px; background: #0a1c2b; color: inherit; font: inherit; }
+  button { margin-top: 10px; width: 100%; padding: 7px; border: 0; border-radius: 6px; background: #f2b84b; color: #06131f; font: inherit; font-weight: 600; cursor: pointer; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: #6fa8c4; }
+  .hint { margin: 6px 0 0; font-size: 11px; color: #6f95a8; }
+</style>
+<h1>TWO IN A KRILLION</h1>
+<div id="status">Loading…</div>
+
+<fieldset id="selectivity" aria-label="Minimum shared answers">
+  <label><input type="radio" name="minShared" value="5"><span>5+</span></label>
+  <label><input type="radio" name="minShared" value="6"><span>6+</span></label>
+  <label><input type="radio" name="minShared" value="7"><span>All 7</span></label>
+</fieldset>
+
+<h2 id="matches-title" hidden>Matches</h2>
+<ul id="matches"></ul>
+
+<h2 id="answers-title" hidden>Your answers</h2>
+<ul id="answers"></ul>
+
+<details id="settings">
+  <summary>Profile</summary>
+  <form id="profile">
+    <label>Display name <input name="name" maxlength="32" required></label>
+    <label>Contact (optional: Discord, IG, email) <input name="contact" maxlength="64"></label>
+    <label>Server URL <input name="apiUrl" type="url" placeholder="https://two-in-a-krillion.you.workers.dev" required></label>
+    <button>Save</button>
+    <p class="hint">Sent to the server: one hash per answer, your selectivity, name, and contact. You appear only to people whose overlap meets both your selectivity and theirs.</p>
+  </form>
+</details>
+<script type="module" src="popup.js"></script>
