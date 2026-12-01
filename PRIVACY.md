@@ -47,10 +47,11 @@ the extension sends:
 - your display name and, if you entered one, your contact handle;
 - your random client ID.
 
-The server stores these as one entry per user per dive. It does not store IP
-addresses. The server runs on Cloudflare Workers, and Cloudflare processes
-request metadata such as IP addresses to deliver the service, under
-[Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).
+The server stores these as one entry per user per dive. Your IP address is
+used to rate-limit requests (about 6 per minute) and is not saved with your
+entry. The server runs on Cloudflare Workers, and Cloudflare processes request
+metadata such as IP addresses to deliver the service and enforce that limit,
+under [Cloudflare's privacy policy](https://www.cloudflare.com/privacypolicy/).
 
 ## What other users see
 
