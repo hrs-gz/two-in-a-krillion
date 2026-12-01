@@ -5,4 +5,4 @@ compatibility_date = "2026-11-01"
 # Create with: npx wrangler kv namespace create BUCKETS  (paste the returned id)
 [[kv_namespaces]]
 binding = "BUCKETS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "abb6763571674ab983c9c2e694b2e776"
