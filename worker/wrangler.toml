@@ -6,3 +6,12 @@ compatibility_date = "2026-11-01"
 [[kv_namespaces]]
 binding = "BUCKETS"
 id = "abb6763571674ab983c9c2e694b2e776"
+
+# Per-IP cap on /v1/join: 6 requests per 60 seconds.
+[[ratelimits]]
+name = "JOIN_LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 6
+  period = 60

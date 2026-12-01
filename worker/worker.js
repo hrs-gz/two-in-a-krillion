@@ -50,6 +50,15 @@ export default {
     const { pathname } = new URL(request.url);
     if (request.method !== 'POST' || pathname !== '/v1/join') return json({ error: 'not found' }, 404);
 
+    // Per-IP limit (see [[ratelimits]] in wrangler.toml), checked before any KV work.
+    const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+    const { success } = await env.JOIN_LIMITER.limit({ key: ip });
+    if (!success) {
+      const res = json({ error: 'rate limited' }, 429);
+      res.headers.set('Retry-After', '60');
+      return res;
+    }
+
     const body = await request.json().catch(() => null);
     const error = validate(body);
     if (error) return json({ error }, 400);

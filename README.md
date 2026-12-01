@@ -30,6 +30,6 @@ To ship one build to friends, set `DEFAULT_API` in `extension/lib.js`.
 ## Limits
 - Matching is among users on the same server only.
 - Per-answer hashes can be dictionary-guessed by whoever runs the server.
-- No rate limiting or abuse controls on the Worker.
+- Rate limiting is per IP and approximate (nominally 6 joins a minute; bursts overshoot); there are no other abuse controls.
 - Scans up to 20,000 players per dive.
 - Depends on Krillion's localStorage shape; a site update can break capture.
