@@ -24,9 +24,13 @@
   details { margin-top: 12px; }
   summary { cursor: pointer; color: #6fa8c4; }
   .hint { margin: 6px 0 0; font-size: 11px; color: #6f95a8; }
+  button:disabled { opacity: .6; cursor: default; }
+  #save-note { margin: 8px 0 0; padding: 6px 8px; border-radius: 6px; background: #0f3326; color: #8fe0b4; }
+  #save-note.warn { background: #3a2a0c; color: #f2c879; }
 </style>
 <h1>TWO IN A KRILLION</h1>
 <div id="status">Loading…</div>
+<p id="save-note" role="status" hidden></p>
 
 <fieldset id="selectivity" aria-label="Minimum shared answers">
   <label><input type="radio" name="minShared" value="5"><span>5+</span></label>

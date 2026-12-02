@@ -17,13 +17,14 @@ function fillList(list, items, render) {
   }));
 }
 
+/** @returns {Promise<boolean>} false when the server couldn't be reached */
 async function refresh() {
   let result;
   try {
     result = await syncMatches();
   } catch (err) {
     $('status').textContent = `Couldn't reach the server: ${err.message}`;
-    return;
+    return false;
   }
   const { status, dive, matches = [] } = result;
   if (status === 'ok') await takeNewMatches(dive, matches); // shown here, so don't notify later
@@ -50,6 +51,17 @@ async function refresh() {
       ? `Dive #${dive.dayNumber}: ${matches.length} match${matches.length === 1 ? '' : 'es'}.`
       : `Dive #${dive.dayNumber}: no matches at this selectivity yet.`;
   }
+  return true;
+}
+
+let noteTimer;
+function showSaveNote(text, warn) {
+  const note = $('save-note');
+  note.textContent = text;
+  note.classList.toggle('warn', warn);
+  note.hidden = false;
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { note.hidden = true; }, 5000);
 }
 
 selectivity.addEventListener('change', async (e) => {
@@ -60,9 +72,20 @@ selectivity.addEventListener('change', async (e) => {
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(form));
+  const button = form.querySelector('button');
+  button.disabled = true;
+  button.textContent = 'Saving…';
   await saveProfile({ name: data.name.trim(), contact: data.contact.trim(), apiUrl: data.apiUrl.trim() });
-  $('settings').open = false;
-  refresh();
+  const reached = await refresh();
+  button.disabled = false;
+  button.textContent = 'Save';
+  if (reached) {
+    $('settings').open = false;
+    showSaveNote('Profile saved.', false);
+  } else {
+    // Keep the form open: the server URL is the likely culprit.
+    showSaveNote("Profile saved, but the server couldn't be reached. Check the server URL.", true);
+  }
 });
 
 const profile = await loadProfile();

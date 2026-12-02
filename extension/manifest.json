@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "two in a krillion",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "match with people who gave the same krillion answers as you.",
   "permissions": [
     "storage",

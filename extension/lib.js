@@ -1,6 +1,8 @@
 // Shared by the background worker and the popup.
 
 export const DEFAULT_API = 'https://two-in-a-krillion.brineshoal.workers.dev'; // e.g. https://two-in-a-krillion.<you>.workers.dev
+// Public half of the server's VAPID key pair; must match the Worker's VAPID_PRIVATE_JWK.
+export const VAPID_PUBLIC_KEY = 'BMskSY8hqb-yA5i6zj1yM0LazrsqLoT5u9Yrz7zLTuKKBNoj3OYMlRLBb5ewBgY-ruzRA020YlnF4isVh_ORSl8';
 export const SELECTIVITY = [5, 6, 7]; // minimum shared answers to count as a match
 export const DEFAULT_MIN_SHARED = 7;
 const SLOT_HEX_LENGTH = 12; // 48 bits per answer: ample to avoid collisions within one prompt
@@ -25,7 +27,7 @@ export function answerSlots(date, answers) {
 /** Upserts our entry for the dive and returns everyone who shares enough answers. */
 export async function syncMatches() {
   const { profile } = await chrome.storage.sync.get('profile');
-  const { dive, clientId } = await chrome.storage.local.get(['dive', 'clientId']);
+  const { dive, clientId, pushEndpoint } = await chrome.storage.local.get(['dive', 'clientId', 'pushEndpoint']);
   if (!dive?.slots) return { status: 'no-dive' };
   if (!profile?.name || !profile?.apiUrl) return { status: 'no-profile', dive };
 
@@ -39,6 +41,8 @@ export async function syncMatches() {
       id: clientId,
       name: profile.name,
       contact: profile.contact ?? '',
+      // Lets the server wake us when someone new matches; omitted if push is unavailable.
+      ...(pushEndpoint && { push: pushEndpoint }),
     }),
   });
   if (!res.ok) throw new Error(`Server responded ${res.status}`);

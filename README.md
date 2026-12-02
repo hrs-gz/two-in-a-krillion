@@ -9,9 +9,11 @@ of your answers on the Krillion daily dive.
 3. The seven hashes, your selectivity, display name, and optional contact go to the Worker.
 4. The Worker counts shared answers against everyone else on that dive and returns
    those whose overlap meets both your selectivity and theirs.
-
-5. The extension re-checks about every 30 minutes and shows a desktop notification
-   for each new match.
+5. No polling. When your join creates a new match, the Worker sends the other
+   player's extension an empty Web Push (VAPID, no payload). It wakes, fetches its
+   matches, and both of you get a desktop notification. The extension also
+   re-checks once, two minutes after capturing a dive, to cover two players
+   joining at the same moment.
 
 Raw answers never leave the browser. Nothing is sent until you save a profile.
 A missed prompt never counts as shared, so a dive with a miss can match at most 6/7.
@@ -20,8 +22,13 @@ A missed prompt never counts as shared, so a dive with a miss can match at most 
 ```sh
 cd worker
 npx wrangler kv namespace create BUCKETS   # paste id into wrangler.toml
+npx wrangler secret put VAPID_PRIVATE_JWK  # private P-256 JWK for push
 npx wrangler deploy                        # prints the workers.dev URL
 ```
+
+The VAPID public key in `extension/lib.js` must match that secret. To run locally,
+put `VAPID_PRIVATE_JWK=<jwk>` in `worker/.dev.vars` (git-ignored) and run
+`npx wrangler dev`.
 
 ## Install the extension
 1. `chrome://extensions` → enable Developer mode → Load unpacked → select `extension/`.
@@ -35,6 +42,9 @@ To ship one build to friends, set `DEFAULT_API` in `extension/lib.js`.
 - Per-answer hashes can be dictionary-guessed by whoever runs the server.
 - Rate limiting is per IP and approximate (nominally 6 joins a minute; bursts overshoot); there are no other abuse controls.
 - Scans up to 20,000 players per dive.
+- Push needs Chrome 121+ and Chrome running; a wake-up sent while the browser is
+  offline is dropped after 12 hours, so you see that match next time you open the popup.
+- Up to 20 players are woken per join.
 - Depends on Krillion's localStorage shape; a site update can break capture.
 
 ## Privacy
