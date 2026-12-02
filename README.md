@@ -4,7 +4,7 @@ Chrome extension (MV3) that matches you with people who shared 5+, 6+, or all 7
 of your answers on the Krillion daily dive.
 
 ## How it works
-1. `content.js` reads the finished game from Krillion's localStorage (`krillion:game:v1`).
+1. `content.js` reads the finished dive from Krillion's localStorage (`krillion:stats:v1`, which is where the site records a completed day).
 2. `background.js` hashes each canonical answer separately (truncated SHA-256, salted with date and prompt).
 3. The seven hashes, your selectivity, display name, and optional contact go to the Worker.
 4. The Worker counts shared answers against everyone else on that dive and returns
