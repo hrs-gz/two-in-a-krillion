@@ -15,7 +15,9 @@ function readFinishedGame() {
     if (key !== GAME_KEY && !key.endsWith(`:${GAME_KEY}`)) continue;
     try {
       const game = JSON.parse(localStorage.getItem(key));
-      const done = game?.phase === 'done' && game.results?.length === ROUNDS;
+      // All seven results recorded means the answers are final; don't depend on
+      // which phase name the results screen happens to use.
+      const done = game?.results?.length === ROUNDS;
       if (done && (!best || game.date > best.date)) best = game;
     } catch {
       // Corrupt or mid-write entry; next poll retries.

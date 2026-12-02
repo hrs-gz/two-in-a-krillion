@@ -1,6 +1,6 @@
 # Privacy Policy — Two in a Krillion
 
-Effective date: November 30, 2026
+Effective date: December 2, 2026
 
 Two in a Krillion is a browser extension that matches you with other users who
 gave the same answers on the Krillion daily dive. This policy covers the
@@ -31,6 +31,7 @@ on any other site, and it does not change the page.
 |---|---|---|
 | Latest dive: date, dive number, answers, answer hashes | `chrome.storage.local` | Show your answers and compute matches |
 | Random client ID | `chrome.storage.local` | Lets you update your own server entry |
+| Opaque keys of matches already shown | `chrome.storage.local` | Notify you once per new match |
 | Profile: display name, contact, server URL, selectivity | `chrome.storage.sync` | Your matching settings |
 
 `chrome.storage.sync` is synced across your signed-in browsers by your browser
@@ -38,8 +39,9 @@ vendor (for Chrome, Google) under their own privacy policy.
 
 ## What is sent to the matching server
 
-After you save a profile, each time a dive is captured or you open the popup
-the extension sends:
+After you save a profile, the extension sends the following when a dive is
+captured, when you open the popup, and about every 30 minutes in the
+background to check for new matches:
 
 - the dive date;
 - seven truncated SHA-256 hashes, one per answer (a missed prompt is sent as empty);
@@ -72,7 +74,7 @@ visible to the server operator.
 
 ## Retention and deletion
 
-- Server entries expire automatically 3 days after your last sync for that dive.
+- Server entries expire automatically 3 days after you last changed your entry for that dive.
 - To stop sharing, clear your profile or remove the extension; no further data is sent.
 - Removing the extension deletes everything it stored in your browser.
 - For earlier removal of a server entry, open an issue at

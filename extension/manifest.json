@@ -1,10 +1,12 @@
 {
   "manifest_version": 3,
-  "name": "Two in a Krillion",
-  "version": "0.3.2",
-  "description": "Match with people who gave 5, 6, or all 7 of your Krillion answers.",
+  "name": "two in a krillion",
+  "version": "0.4.0",
+  "description": "match with people who gave the same krillion answers as you.",
   "permissions": [
-    "storage"
+    "storage",
+    "alarms",
+    "notifications"
   ],
   "background": {
     "service_worker": "background.js",
@@ -12,7 +14,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Two in a Krillion",
+    "default_title": "two in a krillion",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

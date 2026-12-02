@@ -1,6 +1,7 @@
 // Two in a Krillion matching server (Cloudflare Worker + KV).
 // One KV key per player per dive: d:<date>:<clientId>, with the whole entry in
-// key metadata so a join costs one write plus a metadata-only prefix list.
+// key metadata so a join costs one read, a metadata-only prefix list, and a
+// write only when the entry changed.
 //   metadata = { s: (string|null)[7] answer hashes, m: minShared, n: name, c: contact }
 
 const TTL_SECONDS = 3 * 24 * 60 * 60;
@@ -43,6 +44,15 @@ function validate(b) {
 /** Number of prompts where both players gave the same accepted answer. */
 const sharedCount = (a, b) => a.reduce((n, slot, i) => n + (slot !== null && slot === b[i]), 0);
 
+const sameEntry = (a, b) =>
+  !!a && a.m === b.m && a.n === b.n && a.c === b.c && a.s.length === b.s.length && a.s.every((slot, i) => slot === b.s[i]);
+
+/** One-way label for another player on one dive; cannot be turned back into their client id. */
+async function opaqueKey(date, clientId) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`match-key:v1\n${date}\n${clientId}`));
+  return [...new Uint8Array(digest)].slice(0, 8).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -65,10 +75,13 @@ export default {
 
     const prefix = `d:${body.date}:`;
     const ownKey = prefix + body.id;
-    await env.BUCKETS.put(ownKey, '', {
-      expirationTtl: TTL_SECONDS,
-      metadata: { s: body.slots, m: body.minShared, n: stripControl(body.name), c: stripControl(body.contact) },
-    });
+    const entry = { s: body.slots, m: body.minShared, n: stripControl(body.name), c: stripControl(body.contact) };
+
+    // Clients poll, so only write when something changed (KV writes are the scarce quota).
+    const { metadata: stored } = await env.BUCKETS.getWithMetadata(ownKey);
+    if (!sameEntry(stored, entry)) {
+      await env.BUCKETS.put(ownKey, '1', { expirationTtl: TTL_SECONDS, metadata: entry });
+    }
 
     const matches = [];
     let cursor;
@@ -79,7 +92,7 @@ export default {
         const shared = sharedCount(body.slots, other.s);
         // Mutual: the overlap must satisfy both players' selectivity.
         if (shared >= Math.max(body.minShared, other.m)) {
-          matches.push({ name: other.n, contact: other.c, shared });
+          matches.push({ name: other.n, contact: other.c, shared, id: name.slice(prefix.length) });
         }
       }
       if (list.list_complete) break;
@@ -88,6 +101,12 @@ export default {
     matches.sort((a, b) => b.shared - a.shared);
 
     // Client ids are write secrets and answer hashes stay server-side; neither is returned.
-    return json({ matches: matches.slice(0, MAX_MATCHES) });
+    // Each match carries an opaque key instead, stable for the dive, so clients can
+    // tell a new match from one they have already shown.
+    const top = await Promise.all(matches.slice(0, MAX_MATCHES).map(async ({ id, ...match }) => ({
+      ...match,
+      key: await opaqueKey(body.date, id),
+    })));
+    return json({ matches: top });
   },
 };

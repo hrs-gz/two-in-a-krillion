@@ -1,4 +1,4 @@
-import { DEFAULT_API, DEFAULT_MIN_SHARED, syncMatches } from './lib.js';
+import { DEFAULT_API, DEFAULT_MIN_SHARED, syncMatches, takeNewMatches } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('profile');
@@ -26,6 +26,7 @@ async function refresh() {
     return;
   }
   const { status, dive, matches = [] } = result;
+  if (status === 'ok') await takeNewMatches(dive, matches); // shown here, so don't notify later
 
   if (dive) {
     $('answers-title').hidden = false;

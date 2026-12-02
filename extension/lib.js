@@ -47,3 +47,17 @@ export async function syncMatches() {
   await chrome.action.setBadgeText({ text: matches.length ? String(matches.length) : '' });
   return { status: 'ok', dive, matches };
 }
+
+// Servers older than v0.4 send no `key`; fall back to the visible fields.
+const matchKey = (m) => m.key ?? `${m.name}\n${m.contact}`;
+
+/** Records every match as seen and returns the ones not seen before on this dive. */
+export async function takeNewMatches(dive, matches) {
+  const storageKey = `seen:${dive.date}`;
+  const { [storageKey]: seen = [] } = await chrome.storage.local.get(storageKey);
+  const fresh = matches.filter((m) => !seen.includes(matchKey(m)));
+  if (fresh.length) {
+    await chrome.storage.local.set({ [storageKey]: [...seen, ...fresh.map(matchKey)] });
+  }
+  return fresh;
+}

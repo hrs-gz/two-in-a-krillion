@@ -10,6 +10,9 @@ of your answers on the Krillion daily dive.
 4. The Worker counts shared answers against everyone else on that dive and returns
    those whose overlap meets both your selectivity and theirs.
 
+5. The extension re-checks about every 30 minutes and shows a desktop notification
+   for each new match.
+
 Raw answers never leave the browser. Nothing is sent until you save a profile.
 A missed prompt never counts as shared, so a dive with a miss can match at most 6/7.
 
